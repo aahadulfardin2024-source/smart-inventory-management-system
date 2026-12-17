@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>Login | Smart Inventory</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+
+    <div class="login-box">
+        <div class="logo">SI</div>
+
+        <h1>Smart Inventory</h1>
+        <p>Sign in to manage your inventory</p>
+
+        <form method="POST">
+            <label>Email address</label>
+            <input type="email" name="email"
+                   placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+                   placeholder="Enter your password" required>
+
+            {% if error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
+
+            <button type="submit">Sign In</button>
+        </form>
+
+        <div class="footer">
+            Smart Inventory Management System
+        </div>
+    </div>
+
+</body>
+</html>

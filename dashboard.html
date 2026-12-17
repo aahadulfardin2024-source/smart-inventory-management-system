@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>Dashboard | Smart Inventory</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>Smart Inventory</h2>
+
+    <a class="active" href="/dashboard">Dashboard</a>
+    <a href="#inventory">Products</a>
+    <a href="#alerts">Low Stock</a>
+
+    <form action="/logout" method="POST">
+        <button class="logout">Sign Out</button>
+    </form>
+</div>
+
+<main>
+    <div class="header">
+        <div>
+            <h1>Inventory Dashboard</h1>
+            <p>Welcome back, {{ session.user }}</p>
+        </div>
+        <div class="role">{{ session.role }}</div>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <span>Total Products</span>
+            <h2>{{ total }}</h2>
+        </div>
+
+        <div class="card">
+            <span>Categories</span>
+            <h2>{{ categories }}</h2>
+        </div>
+
+        <div class="card">
+            <span>Low Stock Items</span>
+            <h2 class="warning">{{ low_stock }}</h2>
+        </div>
+
+        <div class="card">
+            <span>Inventory Value</span>
+            <h2>${{ "{:,.2f}".format(total_value) }}</h2>
+        </div>
+    </div>
+
+    {% if low_stock %}
+    <div class="alert" id="alerts">
+        <strong>Low Stock Alert</strong>
+        <p>
+            {{ low_stock }} products require restocking.
+        </p>
+        {% for p in products %}
+            {% if p.quantity <= p.minimum_stock %}
+                <span class="alert-item">
+                    {{ p.product_name }} ({{ p.quantity }} left)
+                </span>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="table-box" id="inventory">
+        <h2>Product Overview</h2>
+
+        <input type="search" id="search"
+               placeholder="Search products..."
+               oninput="searchProducts()">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Minimum Stock</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="productTable">
+            {% for p in products %}
+                <tr>
+                    <td>{{ p.product_id }}</td>
+                    <td>{{ p.product_name }}</td>
+                    <td>{{ p.category_name }}</td>
+                    <td>{{ p.quantity }}</td>
+                    <td>${{ p.unit_price }}</td>
+                    <td>{{ p.minimum_stock }}</td>
+                    <td>
+                        {% if p.quantity <= p.minimum_stock %}
+                            <span class="badge low">
+                                Low Stock
+                            </span>
+                        {% else %}
+                            <span class="badge good">
+                                In Stock
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script>
+function searchProducts() {
+    const query = document.getElementById("search")
+                          .value.toLowerCase();
+
+    document.querySelectorAll("#productTable tr")
+        .forEach(row => {
+            row.style.display =
+                row.textContent.toLowerCase().includes(query)
+                ? "" : "none";
+        });
+}
+</script>
+
+</body>
+</html>
